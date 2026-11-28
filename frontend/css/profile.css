@@ -1,3 +1,15 @@
+@keyframes viewPaneDown {
+    0% {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .profile_view {
     display: flex;
     flex-direction: row;
@@ -6,11 +18,14 @@
     padding: 20px;
     padding-top: 0;
     gap: 20px;
+
+    animation: viewPaneDown 1s var(--ease-out-expo);
 }
 
 .profile_more {
     width: 100%;
-    height: auto;
+    max-height: 100%;
+    overflow-y: auto;
 
     border: 1px solid var(--border-color);
 } 
@@ -24,8 +39,8 @@
     flex-direction: column;
 
     height: max-content;
-    max-height: auto;
-    overflow-y: hidden;
+    max-height: 100%;
+    overflow-y: auto;
 
     border: 1px solid var(--border-color);
 
@@ -63,4 +78,23 @@
 
 .profile_field p {
     font-family: var(--display-family);
+}
+
+@media screen and (max-width: 767px) {
+    .profile_view {
+        display: flex;
+        flex-direction: column;
+
+        height: auto;
+    }
+
+    .profile_band {
+        max-height: fit-content;
+        overflow-y: visible;
+    }
+
+    .profile_more {
+        max-height: fit-content;
+        overflow-y: visible;
+    }
 }

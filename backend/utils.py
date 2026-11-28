@@ -9,7 +9,6 @@ from jinja2 import Environment, FileSystemLoader
 import json
 import bcrypt
 from db import DatabaseManager
-import datetime
 
 NAVBAR_SNIPPET = open(WEB_ROOT / "templates" / "navbar.html", "r", encoding='utf-8').read()
 ERROR_PATH = WEB_ROOT / "error.html"

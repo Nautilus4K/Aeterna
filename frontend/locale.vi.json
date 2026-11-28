@@ -3,14 +3,24 @@
     "page_novels": "Tiểu thuyết",
     "page_docs": "Tài liệu",
     "page_config": "Cài đặt",
+    "page_profile": "Trang Cá Nhân",
 
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
     "username_label": "Tên Đăng Nhập",
     "password_label": "Mật Khẩu",
+    "new_password_label": "Mật Khẩu Mới",
+    "confirm_password_label": "Xác Nhận Mật Khẩu",
+    "change_password_label": "Đổi Mật Khẩu",
+    "change_password_not_match": "Mật Khẩu không giống, hãy xác nhận lại.",
+    "success": "Thành công",
 
     "wip": "ĐANG ĐƯỢC XÂY DỰNG",
+    "malformed_request": "Yêu cầu không hợp lệ",
     "not_provided": "Không được cung cấp",
+    "processing": "Đang xử lý...",
+    "loading": "Đang tải...",
+    "apply": "Áp dụng",
     "login_rate_limited": "Thử quá nhiều. Chậm lại.",
     "login_credentials": "Sai tên đăng nhập hoặc mật khẩu.",
     "tooltip_lang_toggle": "Đổi ngôn ngữ của bạn.",
@@ -20,8 +30,11 @@
         "female": "Nữ"
     },
 
+    "profile_realname": "Tên Hiển Thị",
     "profile_gender": "Giới tính",
     "profile_bio": "Tiểu sử",
     "profile_createddate": "Tham gia",
-    "profile_birthday": "Sinh nhật"
+    "profile_birthday": "Sinh nhật",
+
+    "config_chdetails": "Chỉnh sửa Thông tin"
 }

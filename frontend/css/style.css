@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Manrope:wght@200..800&display=swap');
 @import url('https://fonts.googleapis.com/icon?family=Material+Icons+Outlined');
 
 :root {
     --background: #fff;
+    --navbackground: rgba(255, 255, 255, 0.8);
     --text-color: #000;
     --active-color: #dedede;
     --border-color: #bbb;
@@ -14,13 +14,14 @@
     --highlighted-gradient: linear-gradient(25deg,rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.15) 100%);
 
     --font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
-    --display-family: 'Lato';
+    --display-family: 'Manrope';
     --ease_custom: cubic-bezier(.09,.53,.29,.96);
     --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 :root.dark {
     --background: #000;
+    --navbackground: rgba(0, 0, 0, 0.8);
     --text-color: #fff;
     --active-color: #313131;
     --border-color: #333;
@@ -52,20 +53,40 @@ button {
     border: 1px solid var(--border-color);
     padding: 10px;
     transition: .2s var(--ease_custom);
+
+    width: fit-content;
+    height: fit-content;
+    min-height: 45px;
 }
 
-button:hover, button:focus {
+button:hover {
     background-color: var(--active-color);
     transform: scale(110%);
 
     cursor: pointer;
-    outline: 0;
+    outline: none;
+}
+/* 
+button:focus {
+    border: 1px solid var(--text-color);
+} */
+
+button:focus-visible {
+    outline: none
 }
 
 button:active {
     background-color: var(--text-color);
     color: var(--background);
     transform: scale(90%);
+}
+
+input.alerted {
+    border: 1px solid var(--alert-color);
+}
+
+.alert {
+    color: var(--alert-color)
 }
 
 /* Navigation bar | NAVBAR */
@@ -80,8 +101,11 @@ button:active {
 
     height: 65px;
     border: 1px solid var(--border-color);
-    background-color: var(--background);
+    background-color: var(--navbackground);
     /* width: 200px; */
+
+    backdrop-filter: blur(10px); 
+    -webkit-backdrop-filter: blur(10px);
 
     display: flex;
     flex-direction: row;
@@ -127,6 +151,10 @@ button:active {
 .navbar .logo-link p {
     font-size: 24px;
     font-weight: bold;
+}
+
+.navbar .logo-link:focus {
+    outline: 0;
 }
 
 .navbar button {

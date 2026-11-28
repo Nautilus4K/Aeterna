@@ -2,6 +2,8 @@ from flask import Flask, Response, request, redirect, render_template_string, se
 from utils import serve_basic_site, serve_error, authenticate_user, get_locale, LOCALES, change_user_passwd, serve_profile
 from consts import WEB_ROOT, SESSIONS_SAVED_PATH, SESSIONS_MAX_AGE
 from cachetools import TTLCache
+from werkzeug.security import safe_join
+import hashlib
 from PIL import Image
 import os
 import pathlib
@@ -9,6 +11,9 @@ import shutil
 import secrets
 import json
 import threading
+import rcssmin
+import rjsmin
+import datetime
 from db import DatabaseManager
 db = DatabaseManager()
 db.initdb()
@@ -55,32 +60,62 @@ def page_profile(username: str):
     return serve_profile(db, sessions_list, username, request.cookies)
 
 # Routing css
-@app.route("/css/<path:filename>")
-def css_serve(filename: str):
-    # send_from_directory securely ensures the file is strictly inside the directory
-    directory = WEB_ROOT / "css"
-    
-    if app.config["DEVELOPMENT"]:
-        # Disable caching entirely in development
-        return send_from_directory(directory, filename, max_age=0)
-    else:
-        # Caches for 5 minutes in production
-        response = send_from_directory(directory, filename, max_age=300)
-        # Add the 'immutable' and 'public' directives manually since max_age only sets max-age
-        response.headers["Cache-Control"] = "max-age=300, public"
-        return response
+JS_DIR = WEB_ROOT / "js"
+CSS_DIR = WEB_ROOT / "css"
 
-# Routing JavaScript
+# full path -> (mtime_ns, minified bytes, etag)
+_asset_cache: dict[str, tuple[int, bytes, str]] = {}
+_asset_lock = threading.Lock()
+
+
+def _get_minified(full_path: str, minifier) -> tuple[bytes, str]:
+    mtime = os.stat(full_path).st_mtime_ns
+
+    with _asset_lock:
+        entry = _asset_cache.get(full_path)
+        if entry and entry[0] == mtime:
+            return entry[1], entry[2]
+
+    with open(full_path, "r", encoding="utf-8") as f:
+        minified = minifier(f.read())
+
+    # Narrow the type (the stubs say str | bytes | bytearray)
+    body = minified.encode("utf-8") if isinstance(minified, str) else bytes(minified)
+    etag = hashlib.md5(body).hexdigest()
+
+    with _asset_lock:
+        _asset_cache[full_path] = (mtime, body, etag)
+    return body, etag
+
+
+def _serve_minified(directory, filename: str, extension: str, mimetype: str, minifier):
+    if app.config["DEVELOPMENT"]:
+        return send_from_directory(directory, filename, max_age=0)
+
+    # Anything that isn't the target type (source maps, etc.) is served as-is
+    if not filename.endswith(extension):
+        return send_from_directory(directory, filename, max_age=300)
+
+    full_path = safe_join(str(directory), filename)  # blocks ../ path traversal
+    if full_path is None or not os.path.isfile(full_path):
+        abort(404)
+
+    body, etag = _get_minified(full_path, minifier)
+
+    response = Response(body, mimetype=mimetype)
+    response.set_etag(etag)
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return response.make_conditional(request)  # 304 if If-None-Match matches
+
+
 @app.route("/js/<path:filename>")
 def js_serve(filename: str):
-    directory = WEB_ROOT / "js"
-    
-    if app.config["DEVELOPMENT"]:
-        return send_from_directory(directory, filename, max_age=0)
-    else:
-        response = send_from_directory(directory, filename, max_age=300)
-        response.headers["Cache-Control"] = "max-age=300, public"
-        return response
+    return _serve_minified(JS_DIR, filename, ".js", "text/javascript", rjsmin.jsmin)
+
+
+@app.route("/css/<path:filename>")
+def css_serve(filename: str):
+    return _serve_minified(CSS_DIR, filename, ".css", "text/css", rcssmin.cssmin)
     
 # Images section
 pfp_sizes = ["500", "250", "100"]
@@ -149,14 +184,16 @@ def error_handler_404(e):
 # Authentication
 import time
 rate_limiter = TTLCache(maxsize=10000, ttl=30)
+rate_limiter_lock = threading.Lock()
 
 @app.route("/loginauth", methods=['POST'])
 def auth():
-    if request.remote_addr in rate_limiter:
-        if rate_limiter[request.remote_addr] > 3: return LOCALES[get_locale(request.cookies)]["login_rate_limited"], 429 # type: ignore
-        else: rate_limiter[request.remote_addr] += 1 # type: ignore
-    else:
-        rate_limiter[request.remote_addr] = 1
+    with rate_limiter_lock:
+        if request.remote_addr in rate_limiter:
+            if rate_limiter[request.remote_addr] > 3: return LOCALES[get_locale(request.cookies)]["login_rate_limited"], 429 # type: ignore
+            else: rate_limiter[request.remote_addr] += 1 # type: ignore
+        else:
+            rate_limiter[request.remote_addr] = 1
 
     locale = get_locale(request.cookies)
     data = request.get_json()
@@ -197,17 +234,74 @@ def logout_session():
 
 @app.route("/api/changepass")
 def changepass_session():
+    # Gotta borrow this over at login
+    with rate_limiter_lock:
+        if request.remote_addr in rate_limiter:
+            if rate_limiter[request.remote_addr] > 3: return LOCALES[get_locale(request.cookies)]["login_rate_limited"], 429 # type: ignore
+            else: rate_limiter[request.remote_addr] += 1 # type: ignore
+        else:
+            rate_limiter[request.remote_addr] = 1
+
+    locale = get_locale(request.cookies)
     session_token = request.cookies.get("SESSION_TOKEN")
     if session_token not in sessions_list:
-        return "Forbidden", 403
+        return LOCALES[locale]["login_credentials"], 403
     username = sessions_list[session_token]["user"]
 
     current_pass = request.headers.get("cpass", "")
-    if current_pass == "": return "Forbidden", 403
+    if current_pass == "" or not db.user_exists(username): return "Forbidden", 403
 
     if authenticate_user(db, username, current_pass):
         new_pass = request.headers.get("npass", "")
-        if new_pass == "": return "Forbidden", 403
+        if new_pass == "": return LOCALES[locale]["login_credentials"], 403
 
         change_user_passwd(db, username, new_pass)
-    return "Forbidden", 403
+        return LOCALES[locale]["success"], 200
+
+    return LOCALES[locale]["login_credentials"], 403
+
+@app.route("/api/getuserdata")
+def getuserdata_session():
+    locale = get_locale(request.cookies)
+    session_token = request.cookies.get("SESSION_TOKEN")
+    if session_token not in sessions_list:
+        return LOCALES[locale]["login_credentials"], 403
+    username = sessions_list[session_token]["user"]
+
+    userdata = db.get_user_data(username)
+    response = Response(json.dumps({
+        "realname": userdata[0],
+        "bio": userdata[1],
+        "gender": userdata[2],
+        "created": userdata[3].timestamp(),
+        "birthday": (userdata[4].timestamp() if userdata[4] else None),
+        "linked": userdata[5]
+    }))
+    response.headers.set("Content-Type", "application/json")
+
+    return response, 200
+
+@app.route ("/api/updatedetails", methods=['POST'])
+def updatedetails_session():
+    locale = get_locale(request.cookies)
+    session_token = request.cookies.get("SESSION_TOKEN")
+    if session_token not in sessions_list:
+        return LOCALES[locale]["login_credentials"], 403
+    username = sessions_list[session_token]["user"]
+
+    req = request.get_json()
+
+    if "realname" not in req or "bio" not in req or "gender" not in req:
+        # birthday could go into a corner and cry
+        return LOCALES[locale]["malformed_request"], 400
+
+    if "birthday" not in req: req["birthday"] = None
+
+    realname = req["realname"]
+    bio = req["bio"]
+    gender = req["gender"]
+    birthday = req["birthday"]
+
+    db.modify_user(username, realname, bio, gender == "F", datetime.datetime.fromtimestamp(int(birthday)) if birthday else None)
+
+    return LOCALES[locale]["success"], 200

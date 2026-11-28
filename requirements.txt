@@ -10,3 +10,5 @@ psycopg[pool]
 prettytable
 pillow
 cachetools
+rcssmin
+rjsmin

@@ -3,17 +3,26 @@
     "page_novels": "Novels",
     "page_docs": "Documents",
     "page_config": "Configuration",
+    "page_profile": "Profile",
 
     "login": "Log in",
     "logout": "Log out",
     "username_label": "Username",
     "password_label": "Password",
+    "new_password_label": "New Password",
+    "confirm_password_label": "Confirm Password",
+    "change_password_label": "Change Password",
+    "change_password_not_match": "Password doesn't match, confirm again.",
+    "success": "Success",
 
     "wip": "UNDER CONSTRUCTION",
+    "malformed_request": "Malformed Request",
     "not_provided": "Not provided",
+    "processing": "Processing...",
+    "loading": "Loading...",
+    "apply": "Apply",
     "login_rate_limited": "Too many attempts. Timed out.",
     "login_credentials": "Wrong username or password.",
-
     "tooltip_lang_toggle": "Change your language.",
 
     "label": {
@@ -21,8 +30,11 @@
         "female": "Female"
     },
 
+    "profile_realname": "Display Name",
     "profile_gender": "Gender",
     "profile_bio": "Bio",
     "profile_createddate": "Created",
-    "profile_birthday": "Birthday"
+    "profile_birthday": "Birthday",
+
+    "config_chdetails": "Change Details"
 }

@@ -1,0 +1,185 @@
+.config_view {
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px;
+    padding-top: 0;
+    gap: 20px;
+
+    align-items: center;
+}
+
+.config_view h1 {
+    padding: 10px 20px;
+
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    width: fit-content;
+}
+
+.config_field {
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+
+    padding: 40px;
+    width: 600px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.config_field h3 {
+    font-size: 20px;
+}
+
+.config_field .sub_horizontal_layout_group {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+}
+
+.config_field .sub_field {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    gap: 10px;
+}
+
+.config_field input {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--background);
+
+    color: var(--text-color);
+
+    background-image: linear-gradient(var(--active-color), var(--active-color));
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+
+    transition: .2s;
+}
+
+.config_field input:focus {
+    outline: 0;
+    border: 1px solid var(--text-color);
+
+    background-size: 100% 100%;
+}
+
+.config_field input:disabled {
+    color: var(--text-dim-color);
+    font-style: italic;
+}
+
+.config_field input::-webkit-calendar-picker-indicator {
+    filter: invert(var(--icon-invert));
+}
+
+.config_field .button_container {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: row;
+
+    gap: 20px;
+    align-items: center;
+}
+
+.config_field .button_container p {
+    font-size: 13px;
+}
+
+.config_field .button_container div {
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+    gap: 10px;
+}
+
+.config_field .button {
+    display: flex;
+    flex-direction: row;
+    width: 600px;
+}
+
+.config_field textarea {
+    resize: vertical;
+
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--background);
+
+    color: var(--text-color);
+
+    background-image: linear-gradient(var(--active-color), var(--active-color));
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: 100% 0%;
+
+    min-height: 100px;
+
+    transition: background-size .2s, border-color .2s;
+}
+
+.config_field textarea:focus {
+    outline: 0;
+    border: 1px solid var(--text-color);
+
+    background-size: 100% 100%;
+}
+
+.config_field textarea:disabled {
+    color: var(--text-dim-color);
+    font-style: italic;
+}
+
+.config_field select {
+    background-color: var(--background);
+    color: var(--text-color);
+    padding: 10px;
+    border: 1px solid var(--border-color);
+
+    background-image: linear-gradient(var(--active-color), var(--active-color));
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+
+    transition: .2s;
+}
+
+.config_field select:open {
+    background-size: 100% 100%;
+}
+
+.config_field select:focus {
+    outline: 0;
+}
+
+.config_field select:disabled {
+    color: var(--text-dim-color);
+    font-style: italic;
+}
+
+@media screen and (max-width: 620px) {
+    .config_field {
+        width: 90dvw;
+        font-size: 12px;
+    }
+
+    .config_field h3 {
+        font-size: 16px;
+    }
+
+    .config_field h4 {
+        font-size: 14px;
+    }
+
+    .config_field input, 
+    .config_field textarea, 
+    .config_field select {
+        font-size: 12px;
+    }
+}
