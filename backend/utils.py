@@ -5,7 +5,7 @@ import pathlib
 from flask import Response, redirect, render_template_string, send_from_directory, abort
 from werkzeug.datastructures import ImmutableMultiDict
 from consts import WEB_ROOT
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 import json
 import bcrypt
 from db import DatabaseManager
@@ -25,7 +25,7 @@ LOCALES = {}
 for localed in LOCALE_PREFIXES:
     LOCALES[localed] = json.load(open(LOCALE_PREFIXES[localed], "r", encoding='utf-8'))
 
-templates_env = Environment(loader=FileSystemLoader(WEB_ROOT))
+templates_env = Environment(loader=FileSystemLoader(WEB_ROOT), autoescape=select_autoescape(["html"]))
 
 def get_locale(cookies: ImmutableMultiDict[str, str]):
     locale = cookies.get("locale")

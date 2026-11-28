@@ -91,7 +91,7 @@
     font-size: 13px;
 }
 
-.config_field .button_container div {
+button div {
     display: flex;
     flex-direction: row;
 
@@ -151,6 +151,7 @@
 }
 
 .config_field select:open {
+    border: 1px solid var(--text-color);
     background-size: 100% 100%;
 }
 
@@ -161,6 +162,41 @@
 .config_field select:disabled {
     color: var(--text-dim-color);
     font-style: italic;
+}
+
+.profile_pic_selector_container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: 20px;
+}
+
+.profile_pic_selector_container img {
+    width: 50%;
+    aspect-ratio: 1 / 1; /* 1:1 */
+    border-radius: 50%;
+}
+
+.profile_pic_button_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 50%;
+}
+
+.profile_pic_button_container .profile_pic_alerter {
+    font-size: 0;
+    margin: 0;
+    padding: 0;
+
+    transition: .2s var(--ease-out-expo);
+}
+
+.profile_pic_button_container .profile_pic_alerter.shown {
+    font-size: 16px;
+    margin: 10px;
 }
 
 @media screen and (max-width: 620px) {

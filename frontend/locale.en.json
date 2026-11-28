@@ -21,6 +21,7 @@
     "processing": "Processing...",
     "loading": "Loading...",
     "apply": "Apply",
+    "upload": "Upload",
     "login_rate_limited": "Too many attempts. Timed out.",
     "login_credentials": "Wrong username or password.",
     "tooltip_lang_toggle": "Change your language.",
@@ -36,5 +37,6 @@
     "profile_createddate": "Created",
     "profile_birthday": "Birthday",
 
-    "config_chdetails": "Change Details"
+    "config_chdetails": "Change Details",
+    "config_chpic": "Change Profile Picture"
 }

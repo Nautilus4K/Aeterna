@@ -73,6 +73,22 @@
                     </button>
                 </div>
             </div>
+            
+            <div class="config_field">
+                <h3>{{ locale.config_chpic }}</h3>
+
+                <div class="profile_pic_selector_container">
+                    <img src="/img/user/{{ username }}/500" id="profile_pic_selector_img">
+                    
+                    <div class="profile_pic_button_container">
+                        <p class="profile_pic_alerter" id="pfpsel_label"></p>
+
+                        <button onclick="updateprofilepic()"><div>
+                            <span class="material-icons-outlined">file_upload</span> <p>{{ locale.upload }}</p>
+                        </div></button>
+                    </div>
+                </div>
+            </div>
         </div>
     </body>
 </html>

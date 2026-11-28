@@ -103,6 +103,7 @@ async function updatedetails() {
     const birthday_field = document.getElementById("birthday");
 
     const changedetails_label = document.getElementById("detailschange_msg_label");
+    changedetails_label.textContent = changedetails_label.dataset.labelProcessing;
 
     try {
         const response = await fetch('/api/updatedetails', {
@@ -131,6 +132,59 @@ async function updatedetails() {
         changedetails_label.classList.add("alert");
         changedetails_label.textContent = error.message;
     }
+}
+
+function updateprofilepic() {
+    const input = document.createElement("input");
+    input.type = 'file';
+    input.accept = 'image/*';
+
+    const pfpsel_img = document.getElementById("profile_pic_selector_img");
+    const pfpsel_label = document.getElementById("pfpsel_label");
+
+    input.onchange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            console.log(file);
+
+            const response = await fetch('/api/updateprofilepic', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': file.type || 'application/octet-stream'
+                },
+                body: file
+            });
+
+            const data = await response.text();
+            
+            if (response.ok) {
+                // console.log(data);
+                const url = pfpsel_img.src;
+
+                await fetch(url, { cache: 'reload', mode: 'no-cors' });
+                pfpsel_img.src = '';
+                pfpsel_img.src = url;
+
+                pfpsel_label.classList.remove("alert");
+            } else {
+                // console.error(data);
+                pfpsel_label.classList.add("alert");
+            }
+
+            pfpsel_label.classList.add("shown");
+            pfpsel_label.textContent = data;
+        } catch (error) {
+            // console.error(error);
+            pfpsel_label.classList.add("alert");
+            pfpsel_label.classList.add("shown");
+            pfpsel_label.textContent = data;
+        }
+    }
+
+    input.click();
 }
 
 document.addEventListener("DOMContentLoaded", (e) => {

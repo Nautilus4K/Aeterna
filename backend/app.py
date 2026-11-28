@@ -4,23 +4,28 @@ from consts import WEB_ROOT, SESSIONS_SAVED_PATH, SESSIONS_MAX_AGE
 from cachetools import TTLCache
 from werkzeug.security import safe_join
 import hashlib
-from PIL import Image
+from PIL import Image, ImageOps
+import io
 import os
 import pathlib
 import shutil
 import secrets
+import traceback
 import json
 import threading
 import rcssmin
 import rjsmin
 import datetime
+# import magic
 from db import DatabaseManager
 db = DatabaseManager()
 db.initdb()
+Image.MAX_IMAGE_PIXELS = 24_000_000 # 24 megapixels
 
 app = Flask(__name__)
 app.config["SECURE_SERVER"] = False # HTTPS
 app.config["DEVELOPMENT"] = False # In development?
+app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024 # Making sure theres no BIG ASS file uploads
 
 # Also authentication. Sessions list actually.
 sessions_list: dict[str, dict] = {}
@@ -126,6 +131,11 @@ user_default_pfp_paths: list[pathlib.Path] = [
 ]
 
 # Routing user profile pictures
+def _send_pfp(path):
+    response = send_file(path, conditional=True)
+    response.headers["Cache-Control"] = "no-cache"  # cache it, but revalidate every time
+    return response
+
 @app.route("/img/user/<username>/<size>")
 def img_user_serve(username: str, size: str):
     if size not in pfp_sizes:
@@ -135,7 +145,7 @@ def img_user_serve(username: str, size: str):
 
     # If the requested size already exists, serve it directly
     if target_path.exists():
-        return send_file(target_path, max_age=1000)
+        return _send_pfp(target_path)
 
     # Self-Healing: Try to find ANY existing size variant to resize from (500 -> 250 -> 100)
     source_path = None
@@ -149,8 +159,8 @@ def img_user_serve(username: str, size: str):
         try:
             with Image.open(source_path) as img:
                 img = img.resize((int(size), int(size)))
-                img.save(target_path, "WEBP")
-            return send_file(target_path, max_age=1000)
+                img.save(target_path, "WEBP", quality=75, optimize=True, method=6)
+            return _send_pfp(target_path)
         except Exception:
             # If the image file is corrupted, fall through to defaults
             pass
@@ -162,11 +172,11 @@ def img_user_serve(username: str, size: str):
             shutil.copyfile(user_default_pfp_paths[1], WEB_ROOT / "img" / f"user.{username}.250.webp")
             shutil.copyfile(user_default_pfp_paths[2], WEB_ROOT / "img" / f"user.{username}.500.webp")
             if target_path.exists():
-                return send_file(target_path, max_age=1000)
+                return _send_pfp(target_path)
         except Exception:
             pass
 
-    return serve_error(db, sessions_list, 404, "Not Found", request.cookies)
+    return Response(status=404)
 
 # Routing images
 @app.route("/img/<filename>")
@@ -281,7 +291,7 @@ def getuserdata_session():
 
     return response, 200
 
-@app.route ("/api/updatedetails", methods=['POST'])
+@app.route("/api/updatedetails", methods=['POST'])
 def updatedetails_session():
     locale = get_locale(request.cookies)
     session_token = request.cookies.get("SESSION_TOKEN")
@@ -305,3 +315,34 @@ def updatedetails_session():
     db.modify_user(username, realname, bio, gender == "F", datetime.datetime.fromtimestamp(int(birthday)) if birthday else None)
 
     return LOCALES[locale]["success"], 200
+
+@app.route("/api/updateprofilepic", methods=['POST'])
+def updateprofilepic_session():
+    locale = get_locale(request.cookies)
+    session_token = request.cookies.get("SESSION_TOKEN")
+    if session_token not in sessions_list:
+        return LOCALES[locale]["login_credentials"], 403
+    username = sessions_list[session_token]["user"]
+
+    data_bytes = request.get_data()
+
+    # update profile picture
+    try:
+        img = Image.open(io.BytesIO(data_bytes))
+        img.load()
+    except Exception as e:
+        traceback.print_exc()
+        return LOCALES[locale]["malformed_request"], 400
+
+    # do the resizing
+    img = ImageOps.fit(img, (500, 500), method=Image.Resampling.LANCZOS)
+    img.save(WEB_ROOT / "img" / f"user.{username}.500.webp")
+
+    img = img.resize((250, 250))
+    img.save(WEB_ROOT / "img" / f"user.{username}.250.webp")
+
+    img = img.resize((100, 100))
+    img.save(WEB_ROOT / "img" / f"user.{username}.100.webp")
+
+    return LOCALES[locale]["success"], 200
+    
