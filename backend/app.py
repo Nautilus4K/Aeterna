@@ -72,7 +72,6 @@ CSS_DIR = WEB_ROOT / "css"
 _asset_cache: dict[str, tuple[int, bytes, str]] = {}
 _asset_lock = threading.Lock()
 
-
 def _get_minified(full_path: str, minifier) -> tuple[bytes, str]:
     mtime = os.stat(full_path).st_mtime_ns
 
@@ -97,11 +96,11 @@ def _serve_minified(directory, filename: str, extension: str, mimetype: str, min
     if app.config["DEVELOPMENT"]:
         return send_from_directory(directory, filename, max_age=0)
 
-    # Anything that isn't the target type (source maps, etc.) is served as-is
+    # Non-target files (source maps, etc.): max_age=0 -> "no-cache", still conditional (ETag/Last-Modified)
     if not filename.endswith(extension):
-        return send_from_directory(directory, filename, max_age=300)
+        return send_from_directory(directory, filename, max_age=0)
 
-    full_path = safe_join(str(directory), filename)  # blocks ../ path traversal
+    full_path = safe_join(str(directory), filename)
     if full_path is None or not os.path.isfile(full_path):
         abort(404)
 
@@ -109,8 +108,8 @@ def _serve_minified(directory, filename: str, extension: str, mimetype: str, min
 
     response = Response(body, mimetype=mimetype)
     response.set_etag(etag)
-    response.headers["Cache-Control"] = "public, max-age=300"
-    return response.make_conditional(request)  # 304 if If-None-Match matches
+    response.headers["Cache-Control"] = "no-cache"
+    return response.make_conditional(request)
 
 
 @app.route("/js/<path:filename>")
@@ -183,7 +182,7 @@ def img_user_serve(username: str, size: str):
 def img_serve(filename: str):
     target_path = WEB_ROOT / "img" / filename
     if target_path.is_file():
-        return send_file(target_path, max_age=31536000)   # 1 year
+        return send_file(target_path, max_age=31536000)   # 1 year. cuz images are usually static here and i aint changing that shit
     return serve_error(db, sessions_list, 404, "Not Found", request.cookies)
 
 # Error handling

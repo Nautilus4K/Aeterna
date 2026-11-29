@@ -10,6 +10,9 @@
     --text-dim-color: #777;
     --alert-color: rgb(226, 34, 0);
 
+    --footer-color: #eeeeee;
+    --footer-text: #000;
+
     --icon-invert: 0;
     --highlighted-gradient: linear-gradient(25deg,rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.15) 100%);
 
@@ -28,6 +31,9 @@
     --text-dim-color: #aaa;
     --alert-color: rgb(255, 64, 31);
 
+    --footer-color: #181818;
+    --footer-text: #ffffff;
+
     --icon-invert: 1;
     --highlighted-gradient: linear-gradient(155deg,rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 50%, rgba(255, 255, 255, 0.15) 100%);
 }
@@ -44,6 +50,8 @@ html, body {
     color: var(--text-color);
     margin: 0;
     padding: 0;
+
+    scroll-behavior: smooth;
 }
 
 button {
@@ -292,6 +300,91 @@ input.alerted {
 
 .mobile_menu {
     display: none;
+}
+
+.footer {
+    width: 100dvw;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    box-sizing: border-box;
+
+    padding: 40px 20px;
+    background-color: var(--footer-color);
+    color: var(--footer-text);
+
+    font-size: 16px;
+}
+
+/* footer styling */
+.footer a.saymyname {
+    color: var(--text-color);
+    text-decoration: none;
+
+    background-image: linear-gradient(var(--text-color), var(--text-color));
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+
+    font-weight: bold;
+
+    transition: .2s;
+}
+
+.footer a.saymyname:hover {
+    background-size: 100% 100%;
+    color: var(--background)
+}
+
+.footer img {
+    filter: invert(var(--icon-invert));
+
+    width: 40px;
+    shape-rendering: geometricPrecision;
+}
+
+.footer .links {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+
+    margin-top: 10px;
+    align-items: center;
+}
+
+/* input styling */
+input {
+    width: 100%;
+
+    padding: 10px;
+    font-family: var(--font-family);
+    border: 1px solid var(--border-color);
+    background-color: var(--background);
+    color: var(--text-color);
+
+    background-image: linear-gradient(var(--active-color), var(--active-color));
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+
+    transition: .2s;
+}
+
+input:focus {
+    outline: 0;
+    border: 1px solid var(--text-color);
+
+    background-size: 100% 100%;
+}
+
+input:disabled {
+    color: var(--text-dim-color);
+    font-style: italic;
+}
+
+input::-webkit-calendar-picker-indicator {
+    filter: invert(var(--icon-invert));
 }
 
 @media screen and (max-width: 767px) {

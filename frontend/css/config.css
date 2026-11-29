@@ -1,3 +1,41 @@
+.config_container {
+    display: flex;
+    flex-direction: row;
+
+    justify-content: center;
+    gap: 10vw;
+
+    margin-bottom: 30px;
+}
+
+.config_nav {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 130px;
+    align-self: flex-start;
+
+    gap: 20px;
+    border-left: 1px solid var(--border-color);
+}
+
+.config_nav a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    
+    padding-left: 20px;
+    border-left: 2px solid transparent;
+    box-sizing: content-box;
+
+    transition: border-left .2s;
+}
+
+.config_nav a.highlighted {
+    border-left: 2px solid var(--text-color);
+}
+
 .config_view {
     display: flex;
     flex-direction: column;
@@ -27,6 +65,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+
+    scroll-margin-top: 120px;
 }
 
 .config_field h3 {
@@ -45,37 +85,6 @@
 
     width: 100%;
     gap: 10px;
-}
-
-.config_field input {
-    padding: 10px;
-    border: 1px solid var(--border-color);
-    background-color: var(--background);
-
-    color: var(--text-color);
-
-    background-image: linear-gradient(var(--active-color), var(--active-color));
-    background-position: left center;
-    background-repeat: no-repeat;
-    background-size: 0% 100%;
-
-    transition: .2s;
-}
-
-.config_field input:focus {
-    outline: 0;
-    border: 1px solid var(--text-color);
-
-    background-size: 100% 100%;
-}
-
-.config_field input:disabled {
-    color: var(--text-dim-color);
-    font-style: italic;
-}
-
-.config_field input::-webkit-calendar-picker-indicator {
-    filter: invert(var(--icon-invert));
 }
 
 .config_field .button_container {
@@ -197,6 +206,12 @@ button div {
 .profile_pic_button_container .profile_pic_alerter.shown {
     font-size: 16px;
     margin: 10px;
+}
+
+@media screen and (max-width: 970px) {
+    .config_nav {
+        display: none;
+    }
 }
 
 @media screen and (max-width: 620px) {

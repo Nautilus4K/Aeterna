@@ -10,85 +10,95 @@
         <link rel="icon" href="/img/favicon-dark.svg" media="(prefers-color-scheme: dark)">
 
         <script src="/js/general.js"></script>
-        <script src="/js/config.js" defer></script>
+        <script src="/js/config.js"></script>
     </head>
     <body>
         {% include 'templates/navbar.html' %}
 
-        <div class="config_view">
-            <h1>{{ locale.page_config }}</h1>
-
-            <div class="config_field">
-                <h3>{{ locale.change_password_label }}</h3>
-
-                <input type="password" placeholder="{{ locale.password_label }}" id="old_pass_input">
-                <input type="password" placeholder="{{ locale.new_password_label }}" id="new_pass_input">
-                <input type="password" placeholder="{{ locale.confirm_password_label }}" id="confirm_pass_input">
-
-                <div class="button_container">
-                    <p data-label-processing="{{ locale.processing }}" id="passchange_msg_label"></p>
-                    <button id="changepass_btn" onclick="changepass()" data-label-passwd-not-match="{{ locale.change_password_not_match }}">
-                        <div>
-                            <span class="material-icons-outlined">done</span> <p>{{ locale.change_password_label }}</p>
-                        </div>
-                    </button>
-                </div>
+        <div class="config_container">
+            <div class="config_nav">
+                <a href="#passwd_field">{{ locale.change_password_label }}</a>
+                <a href="#chdetails_field">{{ locale.config_chdetails }}</a>
+                <a href="#chpic_field">{{ locale.config_chpic }}</a>
             </div>
 
-            <div class="config_field">
-                <h3>{{ locale.config_chdetails }}</h3>
+            <div class="config_view">
+                <h1>{{ locale.page_config }}</h1>
 
-                <div class="sub_field">
-                    <h4>{{ locale.profile_realname }}</h4>
-                    <input type="text" id="realname" placeholder="{{ locale.profile_realname }}" disabled="true" value="{{ locale.loading }}">
-                </div>
+                <div class="config_field" id="passwd_field">
+                    <h3>{{ locale.change_password_label }}</h3>
 
-                <div class="sub_field">
-                    <h4>{{ locale.profile_bio }}</h4>
-                    <textarea id="bio" placeholder="{{ locale.profile_bio }}" disabled="true">{{ locale.loading }}</textarea>
-                </div>
+                    <input type="password" placeholder="{{ locale.password_label }}" id="old_pass_input">
+                    <input type="password" placeholder="{{ locale.new_password_label }}" id="new_pass_input">
+                    <input type="password" placeholder="{{ locale.confirm_password_label }}" id="confirm_pass_input">
 
-                <div class="sub_horizontal_layout_group">
-                    <div class="sub_field">
-                        <h4>{{ locale.profile_gender }}</h4>
-                        <select id="gender" disabled="true">
-                            <!-- <option value="">?</option> -->
-                            <option value="m">{{ locale.label.male }}</option>
-                            <option value="f">{{ locale.label.female }}</option>
-                        </select>
-                    </div>
-                    
-                    <div class="sub_field">
-                        <h4>{{ locale.profile_birthday }}</h4>
-                        <input type="date" id="birthday" disabled="true">
+                    <div class="button_container">
+                        <p data-label-processing="{{ locale.processing }}" id="passchange_msg_label"></p>
+                        <button id="changepass_btn" onclick="changepass()" data-label-passwd-not-match="{{ locale.change_password_not_match }}">
+                            <div>
+                                <span class="material-icons-outlined">done</span> <p>{{ locale.change_password_label }}</p>
+                            </div>
+                        </button>
                     </div>
                 </div>
 
-                <div class="button_container">
-                    <p data-label-processing="{{ locale.processing }}" id="detailschange_msg_label"></p>
-                    <button id="changedetails_btn" onclick="updatedetails()">
-                        <div>
-                            <span class="material-icons-outlined">done</span> <p>{{ locale.apply }}</p>
+                <div class="config_field" id="chdetails_field">
+                    <h3>{{ locale.config_chdetails }}</h3>
+
+                    <div class="sub_field">
+                        <h4>{{ locale.profile_realname }}</h4>
+                        <input type="text" id="realname" placeholder="{{ locale.profile_realname }}" disabled="true" value="{{ locale.loading }}">
+                    </div>
+
+                    <div class="sub_field">
+                        <h4>{{ locale.profile_bio }}</h4>
+                        <textarea id="bio" placeholder="{{ locale.profile_bio }}" disabled="true">{{ locale.loading }}</textarea>
+                    </div>
+
+                    <div class="sub_horizontal_layout_group">
+                        <div class="sub_field">
+                            <h4>{{ locale.profile_gender }}</h4>
+                            <select id="gender" disabled="true">
+                                <!-- <option value="">?</option> -->
+                                <option value="m">{{ locale.label.male }}</option>
+                                <option value="f">{{ locale.label.female }}</option>
+                            </select>
                         </div>
-                    </button>
+                        
+                        <div class="sub_field">
+                            <h4>{{ locale.profile_birthday }}</h4>
+                            <input type="date" id="birthday" disabled="true">
+                        </div>
+                    </div>
+
+                    <div class="button_container">
+                        <p data-label-processing="{{ locale.processing }}" id="detailschange_msg_label"></p>
+                        <button id="changedetails_btn" onclick="updatedetails()">
+                            <div>
+                                <span class="material-icons-outlined">done</span> <p>{{ locale.apply }}</p>
+                            </div>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="config_field">
-                <h3>{{ locale.config_chpic }}</h3>
+                
+                <div class="config_field" id="chpic_field">
+                    <h3>{{ locale.config_chpic }}</h3>
 
-                <div class="profile_pic_selector_container">
-                    <img src="/img/user/{{ username }}/500" id="profile_pic_selector_img">
-                    
-                    <div class="profile_pic_button_container">
-                        <p class="profile_pic_alerter" id="pfpsel_label"></p>
+                    <div class="profile_pic_selector_container">
+                        <img src="/img/user/{{ username }}/500" id="profile_pic_selector_img">
+                        
+                        <div class="profile_pic_button_container">
+                            <p class="profile_pic_alerter" id="pfpsel_label"></p>
 
-                        <button onclick="updateprofilepic()"><div>
-                            <span class="material-icons-outlined">file_upload</span> <p>{{ locale.upload }}</p>
-                        </div></button>
+                            <button onclick="updateprofilepic()"><div>
+                                <span class="material-icons-outlined">file_upload</span> <p>{{ locale.upload }}</p>
+                            </div></button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        {% include 'templates/footer.html' %}
     </body>
 </html>

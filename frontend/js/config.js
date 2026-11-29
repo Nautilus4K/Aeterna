@@ -73,7 +73,7 @@ async function fetchdetails() {
             } else {
                 const data = await response.json();
 
-                console.log(data);
+                // console.log(data);
                 realname_field.value = data["realname"];
                 realname_field.disabled = false;
 
@@ -200,5 +200,31 @@ document.addEventListener("DOMContentLoaded", (e) => {
         if (e.key == "Enter") changepass();
     });
 
-    fetchdetails();    
+    const fields = document.querySelectorAll(".config_field");
+    const links = document.querySelectorAll(".config_nav a");
+
+    const link_by_id = {};
+    links.forEach(link => {
+        link_by_id[link.getAttribute("href").slice(1)] = link;
+    });
+
+    // observe scroll by intersection?
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                links.forEach(l => {
+                    l.classList.remove("highlighted");
+                });
+
+                link_by_id[entry.target.id]?.classList.add("highlighted");
+            }
+        });
+    }, {
+        rootMargin: "-130px 0px -60% 0px", // exclude navbar and most of the screen since thats not needed, we just check the top
+        threshold: 0
+    });
+
+    fields.forEach(field => observer.observe(field));
+
+    fetchdetails();
 });
