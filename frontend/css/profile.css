@@ -91,6 +91,7 @@
     .profile_band {
         max-height: fit-content;
         overflow-y: visible;
+        width: 100%;
     }
 
     .profile_more {
